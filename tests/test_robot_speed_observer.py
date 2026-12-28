@@ -15,6 +15,8 @@
 from rcst.observer.robot_speed import RobotSpeedObserver
 from rcst.robot import Robot
 from rcst.robot import RobotDict
+from rcst.proto.ssl_vision_wrapper_pb2 import SSL_WrapperPacket
+from rcst.vision_world import VisionWorld
 
 import pytest
 
@@ -86,3 +88,30 @@ def test_yelow_robots_over():
 
     robot_speed.reset()
     assert robot_speed.some_yellow_robots_over(0.9) is False
+
+
+@pytest.mark.parametrize('is_yellow', [True, False])
+def test_missed_detection_does_not_inflate_the_speed(is_yellow):
+    # The robot moves at 0.4 m/s and one frame misses it. Dividing the distance
+    # covered over two frames by one frame interval would report 0.8 m/s.
+    vision_world = VisionWorld()
+    robot_speed = RobotSpeedObserver()
+    for frame in range(5):
+        t = 1.0 + 0.02 * frame
+        packet = SSL_WrapperPacket()
+        detection = packet.detection
+        detection.frame_number = frame
+        detection.t_capture = t
+        detection.t_sent = t
+        detection.camera_id = 0
+        if frame != 2:
+            robots = detection.robots_yellow if is_yellow else detection.robots_blue
+            robots.add(confidence=1.0, robot_id=0, x=400.0 * t, y=0.0, pixel_x=0.0, pixel_y=0.0)
+        vision_world.update_with_vision_packet(packet.SerializeToString())
+        robot_speed.update(
+            vision_world.get_blue_robots(), vision_world.get_yellow_robots(),
+            vision_world.get_timestamp())
+
+    velocities = robot_speed.yellow_max_velocities() if is_yellow \
+        else robot_speed.blue_max_velocities()
+    assert velocities[0] == pytest.approx(0.4, abs=0.01)

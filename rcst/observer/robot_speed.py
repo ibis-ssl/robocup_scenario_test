@@ -94,7 +94,16 @@ class RobotSpeedObserver:
             if robot.id not in prev_robots.keys():
                 continue
 
-            velocity = calc.velocity_norm(robot, prev_robots[robot.id], dt)
+            # A robot missing from a frame keeps its last pose, so measure the
+            # interval between its own detections, not between frames.
+            prev = prev_robots[robot.id]
+            robot_dt = dt
+            if robot.timestamp is not None and prev.timestamp is not None:
+                robot_dt = robot.timestamp - prev.timestamp
+                if robot_dt <= 0:
+                    continue
+
+            velocity = calc.velocity_norm(robot, prev, robot_dt)
             if robot.id not in max_velocities.keys():
                 max_velocities[robot.id] = velocity
                 continue
