@@ -115,7 +115,8 @@ class VisionWorld:
                                                       y=robot.y * 0.001,
                                                       orientation=robot.orientation,
                                                       id=robot.robot_id,
-                                                      is_yellow=False)
+                                                      is_yellow=False,
+                                                      timestamp=t_capture)
             self._blue_last_seen[robot.robot_id] = t_capture
 
     def _update_yellow_robots(
@@ -125,7 +126,8 @@ class VisionWorld:
                                                         y=robot.y * 0.001,
                                                         orientation=robot.orientation,
                                                         id=robot.robot_id,
-                                                        is_yellow=True)
+                                                        is_yellow=True,
+                                                        timestamp=t_capture)
             self._yellow_last_seen[robot.robot_id] = t_capture
 
     def _remove_stale_robots(self, now: float) -> None:

@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from typing import List
+from typing import Optional
 from typing import TypeAlias
 
 RobotDict: TypeAlias = dict[int, 'Robot']
@@ -20,13 +21,16 @@ RobotDict: TypeAlias = dict[int, 'Robot']
 
 class Robot:
     def __init__(self, x: float = 0.0, y: float = 0.0, orientation: float = 0.0,
-                 is_yellow: bool = False, id: int = 0, turn_on: bool = True) -> None:
+                 is_yellow: bool = False, id: int = 0, turn_on: bool = True,
+                 timestamp: Optional[float] = None) -> None:
         self.x = x
         self.y = y
         self.orientation = orientation
         self.is_yellow = is_yellow
         self.id = id
         self.turn_on = turn_on
+        # Capture time of the detection this pose came from, if known.
+        self.timestamp = timestamp
 
         self._v_x: List[float] = []
         self._v_y: List[float] = []
